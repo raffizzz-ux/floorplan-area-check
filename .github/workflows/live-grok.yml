@@ -26,7 +26,7 @@ jobs:
       - name: Check the key (never prints it)
         shell: bash
         env:
-          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.X1AI_API_KEY || secrets.XAI_API_KEY }}
         run: |
           python - <<'PY'
           import os, urllib.request, urllib.error
@@ -49,7 +49,7 @@ jobs:
       - name: Ask Grok
         shell: bash
         env:
-          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.X1AI_API_KEY || secrets.XAI_API_KEY }}
           QUESTION: ${{ inputs.question }}
         run: |
           if [ -z "$XAI_API_KEY" ]; then
