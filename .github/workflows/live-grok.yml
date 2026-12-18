@@ -23,7 +23,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check the key (never prints it)
+        shell: bash
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, urllib.request, urllib.error
+          raw = os.environ.get("XAI_API_KEY", "")
+          key = raw.strip()
+          print("length:", len(key))
+          print("stray spaces or line breaks around it:", raw != key)
+          print("spaces or line breaks inside it:", any(c.isspace() for c in key))
+          print("starts with xai-:", key.startswith("xai-"))
+          for host in ("api.grok.com", "api.x.ai"):
+              request = urllib.request.Request(f"https://{host}/v1/models", headers={"Authorization": f"Bearer {key}"})
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      print(host, "->", response.status)
+              except urllib.error.HTTPError as problem:
+                  print(host, "->", problem.code)
+              except Exception as problem:
+                  print(host, "->", type(problem).__name__)
+          PY
       - name: Ask Grok
+        shell: bash
         env:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           QUESTION: ${{ inputs.question }}

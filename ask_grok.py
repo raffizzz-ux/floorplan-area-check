@@ -56,7 +56,7 @@ def ask(
     log: list | None = None,
 ) -> str:
     """Return Grok's answer. Each tool call made on the way is appended to log."""
-    api_key = api_key or os.environ.get("XAI_API_KEY")
+    api_key = (api_key or os.environ.get("XAI_API_KEY") or "").strip()  # a pasted key often carries a stray space or newline
     if not api_key:
         raise GrokError("set the XAI_API_KEY environment variable")
     url = (base_url or os.environ.get("GROK_API_BASE") or DEFAULT_BASE_URL).rstrip("/") + "/responses"
