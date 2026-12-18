@@ -1,5 +1,7 @@
 # floorplan-area-check
 
+[![tests](https://github.com/raffizzz-ux/floorplan-area-check/actions/workflows/tests.yml/badge.svg)](https://github.com/raffizzz-ux/floorplan-area-check/actions/workflows/tests.yml)
+
 Floor-plan arithmetic that takes wall thickness into account.
 
 Plans are often sketched as single lines down the middle of each wall. Read
@@ -49,6 +51,28 @@ python ask_grok.py --show-tools "A bedroom is 14 ft by 12 ft 6 in on the centerl
 `--show-tools` prints each call Grok made. The model defaults to `grok-4.7`
 (`--model` or `GROK_MODEL` to change it) and the API address to
 `https://api.grok.com/v1` (`GROK_API_BASE` to change it). Standard library only.
+
+### A real run
+
+This was run against the live Grok API (`grok-4.7`) on December 17, 2026, by
+the repo's "live Grok run" action
+([run 3](https://github.com/raffizzz-ux/floorplan-area-check/actions/runs/50196969542)):
+
+```
+Q: A bedroom is 14 ft by 12 ft 6 in measured on the wall centerlines, with 6 inch walls.
+   What is its real finished size and area?
+
+[tool] room_size({"name": "bedroom", "width": "14'", "depth": "12' 6\"", "wall": "6\""})
+       -> {"room": "bedroom", "finished_width": "13'-6\"", "finished_depth": "12'-0\"",
+           "finished_area_sqft": 162.0, "centerline_area_sqft": 175.0}
+
+Bedroom finished size: 13'-6" by 12'-0"
+Finished area: 162.0 sq ft
+```
+
+Grok chose the tool and filled in its arguments from the question; the
+dimensions and area came back from the calculator. Anyone with a key can repeat
+it from the Actions tab ("live Grok run" > "Run workflow").
 
 ## MCP server and Grok Build
 
