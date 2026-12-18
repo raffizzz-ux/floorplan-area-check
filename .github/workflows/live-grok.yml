@@ -1,0 +1,43 @@
+name: live Grok run
+
+# Started by hand from the Actions tab. Sends one real question to the Grok API
+# and prints the tool calls Grok made and its answer.
+# Needs a repository secret named XAI_API_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: Question for Grok
+        required: true
+        default: "A bedroom is 14 ft by 12 ft 6 in measured on the wall centerlines, with 6 inch walls. What is its real finished size and area?"
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ask Grok
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          QUESTION: ${{ inputs.question }}
+        run: |
+          if [ -z "$XAI_API_KEY" ]; then
+            echo "The XAI_API_KEY repository secret is not set." >&2
+            exit 1
+          fi
+          python ask_grok.py --show-tools "$QUESTION" | tee answer.txt
+          {
+            echo "### Question"
+            echo "$QUESTION"
+            echo "### Grok's tool calls and answer"
+            echo '```'
+            cat answer.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
