@@ -34,6 +34,37 @@ Lengths are inches; `parse_length` reads `12'-6"`, `12' 6 1/2"`, `150"` and
 `12.5'`. The wall thickness defaults to 6 inches and can be set per call.
 Outlines can be any simple polygon, in either winding direction.
 
+## Ask Grok (function calling)
+
+`ask_grok.py` puts Grok in front of the calculator. Grok is given the functions
+as tools through the Grok Responses API, picks the ones a question needs, and
+the script runs them locally and hands the results back. Grok writes the
+answer; the numbers come from the calculator, not from the model.
+
+```
+export XAI_API_KEY=your_key
+python ask_grok.py --show-tools "A bedroom is 14 ft by 12 ft 6 in on the centerlines. What is its real size?"
+```
+
+`--show-tools` prints each call Grok made. The model defaults to `grok-4.7`
+(`--model` or `GROK_MODEL` to change it) and the API address to
+`https://api.grok.com/v1` (`GROK_API_BASE` to change it). Standard library only.
+
+## MCP server and Grok Build
+
+`mcp_server.py` serves the same three functions (`room_size`, `clear_span`,
+`conditioned_area`) over MCP, so an agent can use them as tools.
+
+```
+pip install mcp
+python mcp_server.py
+```
+
+For [Grok Build](https://docs.grok.com/build/features/mcp-servers) nothing else
+is needed: the repo ships a project-scoped `.grok/config.toml`, so starting
+`grok` in this folder loads the server, and `AGENTS.md` tells the agent how to
+work here. Any other MCP client can start it with `python mcp_server.py`.
+
 This is arithmetic only. It does not decide which spaces count as conditioned;
 check the rules that apply to your project.
 
@@ -43,4 +74,6 @@ check the rules that apply to your project.
 python -m unittest -v
 ```
 
-Python 3.9+, standard library only.
+Python 3.9+. Everything is standard library except `mcp_server.py`, which needs
+the `mcp` package. The Grok API tests run against a local stand-in server and
+the MCP test starts the real server, so no API key is needed to run them.

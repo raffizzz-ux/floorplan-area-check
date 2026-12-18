@@ -1,0 +1,2 @@
+# Only mcp_server.py needs this. Everything else is standard library.
+mcp>=1.2

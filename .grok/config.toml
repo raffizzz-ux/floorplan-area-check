@@ -1,0 +1,5 @@
+# Project-scoped MCP server for Grok Build: start `grok` in this folder and the
+# floor-plan calculator is available as tools. Needs `pip install mcp`.
+[mcp_servers.floorplan]
+command = "python"
+args = ["mcp_server.py"]
